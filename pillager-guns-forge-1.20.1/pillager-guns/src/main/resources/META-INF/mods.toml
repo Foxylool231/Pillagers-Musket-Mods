@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="pillagerguns"
+version="1.0.0"
+displayName="Pillager Guns"
+description="Los Pillagers usan las armas de ewewukek's Musket Mod."
+
+[[dependencies.pillagerguns]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.pillagerguns]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.pillagerguns]]
+modId="musketmod"
+mandatory=true
+versionRange="[1.5.4,1.6)"
+ordering="AFTER"
+side="BOTH"
