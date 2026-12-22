@@ -7,12 +7,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - name: Obtener Musket Mod desde Modrinth
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.8' }
+      - name: Buscar proyecto y descargar Musket Mod
         run: |
           set -eo pipefail
-          mkdir -p libs
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
+          f=$(find . -name build.gradle | head -n 1)
+          if [ -z "$f" ]; then echo "::error::Falta build.gradle"; git ls-files; exit 1; fi
+          dir=$(dirname "$f")
+          if [ ! -d "$dir/src/main/java" ]; then echo "::error::Falta la carpeta src"; git ls-files; exit 1; fi
+          echo "DIR=$dir" >> "$GITHUB_ENV"
+          mkdir -p "$dir/libs"
           url=$(curl -fsSL https://api.modrinth.com/v2/version/TMhHD4WK | jq -er '.files[0].url')
-          curl -fL -o libs/musketmod-1.20.1-forge-1.5.4.jar "$url"
-      - run: bash gradlew build --no-daemon
+          curl -fL -o "$dir/libs/musketmod-1.20.1-forge-1.5.4.jar" "$url"
+      - run: gradle build --no-daemon
+        working-directory: ${{ env.DIR }}
       - uses: actions/upload-artifact@v4
-        with: { name: pillagerguns, path: build/libs/*.jar }
+        with: { name: pillagerguns, path: '**/build/libs/*.jar' }
