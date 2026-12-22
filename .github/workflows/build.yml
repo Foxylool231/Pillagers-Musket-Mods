@@ -1,0 +1,23 @@
+name: Compilar mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Obtener Musket Mod desde Modrinth
+        run: |
+          mkdir -p libs
+          f=libs/musketmod-1.20.1-forge-1.5.4.jar
+          if [ ! -f "$f" ]; then
+            url=$(curl -fsSG https://api.modrinth.com/v2/project/ewewukeks-musket-mod/version \
+              --data-urlencode 'loaders=["forge"]' --data-urlencode 'game_versions=["1.20.1"]' \
+              | jq -r '[.[] | select(.version_number | contains("1.5.4"))][0].files
+                       | (map(select(.primary))[0] // .[0]).url')
+            curl -fL -o "$f" "$url"
+          fi
+      - run: bash gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: pillagerguns, path: build/libs/*.jar }
